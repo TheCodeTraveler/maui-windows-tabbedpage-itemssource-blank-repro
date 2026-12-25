@@ -11,6 +11,8 @@ public class App : Application
 {
 	static readonly string[] items = ["One", "Two", "Three"];
 
+	static int createdPages;
+
 	// CI picks the case; a plain run shows the bug
 	static readonly string reproCase = Environment.GetEnvironmentVariable("REPRO_CASE") ?? "bug";
 
@@ -56,13 +58,16 @@ public class App : Application
 		var label = new Label { FontSize = 32, Margin = 24 };
 		label.SetBinding(Label.TextProperty, static (string item) => item, stringFormat: "Content of {0}");
 
+		// Without a binding: tells which page is on the screen, also when the page has lost its item
+		var numberLabel = new Label { Text = $"Page number {++createdPages}" };
+
 		var selectButton = new Button { Text = "Select Three in code" };
 		selectButton.Clicked += static (_, _) => ShownTabs.SelectedItem = "Three";
 
 		var replaceButton = new Button { Text = "Replace ItemsSource" };
 		replaceButton.Clicked += static (_, _) => ShownTabs.ItemsSource = new[] { "Four", "Five" };
 
-		var page = new ContentPage { Content = new VerticalStackLayout { label, selectButton, replaceButton } };
+		var page = new ContentPage { Content = new VerticalStackLayout { label, numberLabel, selectButton, replaceButton } };
 		page.SetBinding(Page.TitleProperty, static (string item) => item);
 
 		return page;

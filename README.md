@@ -33,4 +33,4 @@ The workflow uses the mouse, reads what each page shows with UI Automation, and 
 Two more results on 11.0.20:
 
 - Selecting a tab in code (`SelectedItem = "Three"`) works, so a test has to click a tab to see the bug.
-- **Don't use the workaround in an app that replaces `ItemsSource`:** the old page stays visible when the first tab is selected. Without the workaround, the new page shows.
+- **Don't use the workaround in an app that replaces `ItemsSource`:** when the first tab is selected, the old page stays on the screen, without its text. Without the workaround, the new page shows.

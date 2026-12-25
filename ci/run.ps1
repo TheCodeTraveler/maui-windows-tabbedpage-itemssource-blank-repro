@@ -68,7 +68,7 @@ function Get-Shown($item) {
     $label = Wait-Element "Content of $item" ([System.Windows.Automation.ControlType]::Text) 8
     if ($app.HasExited) { return "crash" }
     if ($label) { return "content" }
-    if ($item -eq "Four" -and (Find-Element "Content of One" ([System.Windows.Automation.ControlType]::Text))) { return "old page" }
+    if ($item -eq "Four" -and (Find-Element "Page number 1" ([System.Windows.Automation.ControlType]::Text))) { return "old page" }
     "blank"
 }
 
