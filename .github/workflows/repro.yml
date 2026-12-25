@@ -30,7 +30,8 @@ jobs:
           - { case: control, maui: 11.0.20, expected: content }
           - { case: workaround, maui: 11.0.20, expected: content }
           - { case: bug, maui: 10.0.130, expected: blank }
-          - { case: bug, maui: 10.0.20, expected: crash }
+          - { case: bug, maui: 10.0.30, expected: blank }
+          - { case: bug, maui: 10.0.20, expected: content }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

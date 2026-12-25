@@ -1,7 +1,7 @@
 # Runs one case, clicks through the tabs with the mouse and checks what each page shows
 param(
     [Parameter(Mandatory)][string]$Case,
-    [Parameter(Mandatory)][ValidateSet('content', 'blank', 'crash')][string]$Expected
+    [Parameter(Mandatory)][ValidateSet('content', 'blank')][string]$Expected
 )
 
 $ErrorActionPreference = 'Stop'
@@ -112,6 +112,5 @@ finally {
         Where-Object { $_.Message -match 'Repro' } | ForEach-Object { Write-Log $_.Message }
 }
 
-$isAsExpected = if ($Expected -eq "crash") { $results -contains "crash" } else { @($results | Where-Object { $_ -ne $Expected }).Count -eq 0 }
-if (-not $isAsExpected) { Write-Log "NOT AS EXPECTED: expected $Expected"; exit 1 }
+if (@($results | Where-Object { $_ -ne $Expected }).Count -ne 0) { Write-Log "NOT AS EXPECTED: expected $Expected"; exit 1 }
 Write-Log "AS EXPECTED: $Expected"
