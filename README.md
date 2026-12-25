@@ -10,6 +10,8 @@ new TabbedPage
 
 The first tab shows its content. After a click on any other tab, the page is blank, and it stays blank when you go back to the first tab.
 
+Issue: https://github.com/dotnet/maui/issues/42447
+
 ## Run it
 
 On Windows, with a .NET 11 SDK and the .NET MAUI workload:
