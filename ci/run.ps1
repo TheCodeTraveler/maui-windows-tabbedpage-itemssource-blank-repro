@@ -1,7 +1,8 @@
-# Runs one case, clicks through the tabs with the mouse and checks what each page shows
+# Runs one case, does the action with the mouse and checks what each page shows
 param(
     [Parameter(Mandatory)][string]$Case,
-    [Parameter(Mandatory)][ValidateSet('content', 'blank')][string]$Expected
+    [Parameter(Mandatory)][ValidateSet('click tabs', 'select in code', 'replace items')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('content', 'blank', 'old page')][string]$Expected
 )
 
 $ErrorActionPreference = 'Stop'
@@ -66,13 +67,15 @@ function Invoke-Click($element) {
 function Get-Shown($item) {
     $label = Wait-Element "Content of $item" ([System.Windows.Automation.ControlType]::Text) 8
     if ($app.HasExited) { return "crash" }
-    if ($label) { "content" } else { "blank" }
+    if ($label) { return "content" }
+    if ($item -eq "Four" -and (Find-Element "Content of One" ([System.Windows.Automation.ControlType]::Text))) { return "old page" }
+    "blank"
 }
 
 $exe = Get-ChildItem bin/Release -Recurse -Filter Repro.exe | Select-Object -First 1
 if (-not $exe) { throw "No Repro.exe found." }
 $version = (Get-ChildItem $exe.DirectoryName -Filter Microsoft.Maui.Controls.dll | Select-Object -First 1).VersionInfo.ProductVersion
-Write-Log "case=$Case expected=$Expected Microsoft.Maui.Controls=$version"
+Write-Log "case=$Case action=$Action expected=$Expected Microsoft.Maui.Controls=$version"
 
 $env:REPRO_CASE = $Case
 $app = Start-Process $exe.FullName -PassThru
@@ -95,15 +98,22 @@ try {
     if ($first -ne "content") { throw "NOT AS EXPECTED: the first tab must show its content" }
 
     $results = @()
-    foreach ($item in "Two", "Three", "One") {
-        $tab = Wait-Element $item ([System.Windows.Automation.ControlType]::TabItem) 10
-        if (-not $tab) { throw "Tab $item not found." }
-        Invoke-Click $tab
+    # What to click, and the item whose page must show then
+    $steps = @(switch ($Action) {
+        "click tabs" { , @("Two", "TabItem", "Two"); , @("Three", "TabItem", "Three"); , @("One", "TabItem", "One") }
+        "select in code" { , @("Select Three in code", "Button", "Three") }
+        "replace items" { , @("Replace ItemsSource", "Button", "Four") }
+    })
+    foreach ($step in $steps) {
+        $name, $type, $item = $step
+        $target = Wait-Element $name ([System.Windows.Automation.ControlType]::$type) 10
+        if (-not $target) { throw "$type $name not found." }
+        Invoke-Click $target
         $shown = Get-Shown $item
-        Write-Log "clicked tab ${item}: $shown"
+        Write-Log "clicked $type '$name': page $item shows: $shown"
         $results += $shown
         if ($shown -eq "crash") { Write-Log "exit code: 0x$('{0:X8}' -f $app.ExitCode)"; break }
-        Save-Picture "$($results.Count)-tab-$item"
+        Save-Picture "$($results.Count)-page-$item"
     }
 }
 finally {

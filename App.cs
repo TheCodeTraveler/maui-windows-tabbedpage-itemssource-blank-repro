@@ -22,6 +22,8 @@ public class App : Application
 		_ => throw new ArgumentException($"Unknown case: {reproCase}")
 	});
 
+	static TabbedPage ShownTabs => (TabbedPage)Current!.Windows[0].Page!;
+
 	static TabbedPage CreateTabsFromItemsSource() => new()
 	{
 		ItemTemplate = new DataTemplate(CreateTab),
@@ -54,7 +56,13 @@ public class App : Application
 		var label = new Label { FontSize = 32, Margin = 24 };
 		label.SetBinding(Label.TextProperty, static (string item) => item, stringFormat: "Content of {0}");
 
-		var page = new ContentPage { Content = label };
+		var selectButton = new Button { Text = "Select Three in code" };
+		selectButton.Clicked += static (_, _) => ShownTabs.SelectedItem = "Three";
+
+		var replaceButton = new Button { Text = "Replace ItemsSource" };
+		replaceButton.Clicked += static (_, _) => ShownTabs.ItemsSource = new[] { "Four", "Five" };
+
+		var page = new ContentPage { Content = new VerticalStackLayout { label, selectButton, replaceButton } };
 		page.SetBinding(Page.TitleProperty, static (string item) => item);
 
 		return page;

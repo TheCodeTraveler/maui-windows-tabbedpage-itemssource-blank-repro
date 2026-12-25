@@ -19,19 +19,22 @@ env:
 
 jobs:
   windows:
-    name: '${{ matrix.case }}: .NET MAUI ${{ matrix.maui }}, expects ${{ matrix.expected }}'
+    name: '${{ matrix.case }}, ${{ matrix.action }}: .NET MAUI ${{ matrix.maui }}, expects ${{ matrix.expected }}'
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { case: bug, maui: 11.0.20, expected: blank }
-          - { case: control, maui: 11.0.20, expected: content }
-          - { case: workaround, maui: 11.0.20, expected: content }
-          - { case: bug, maui: 10.0.130, expected: blank }
-          - { case: bug, maui: 10.0.30, expected: blank }
-          - { case: bug, maui: 10.0.20, expected: content }
+          - { case: bug, action: click tabs, maui: 11.0.20, expected: blank }
+          - { case: control, action: click tabs, maui: 11.0.20, expected: content }
+          - { case: workaround, action: click tabs, maui: 11.0.20, expected: content }
+          - { case: bug, action: click tabs, maui: 10.0.130, expected: blank }
+          - { case: bug, action: click tabs, maui: 10.0.30, expected: blank }
+          - { case: bug, action: click tabs, maui: 10.0.20, expected: content }
+          - { case: bug, action: select in code, maui: 11.0.20, expected: content }
+          - { case: bug, action: replace items, maui: 11.0.20, expected: content }
+          - { case: workaround, action: replace items, maui: 11.0.20, expected: old page }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -45,14 +48,14 @@ jobs:
       - name: Build
         run: dotnet build Repro.csproj -c Release -p:MauiVersion=${{ matrix.maui }}
 
-      - name: Click through the tabs
+      - name: Run the case
         shell: pwsh
         timeout-minutes: 10
-        run: ./ci/run.ps1 -Case ${{ matrix.case }} -Expected ${{ matrix.expected }}
+        run: ./ci/run.ps1 -Case ${{ matrix.case }} -Action '${{ matrix.action }}' -Expected '${{ matrix.expected }}'
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.case }}-${{ matrix.maui }}
+          name: ${{ matrix.case }}-${{ matrix.action }}-${{ matrix.maui }}
           path: results
           if-no-files-found: error
