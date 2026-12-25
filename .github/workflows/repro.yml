@@ -1,0 +1,57 @@
+name: Repro
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repro-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  windows:
+    name: '${{ matrix.case }}: .NET MAUI ${{ matrix.maui }}, expects ${{ matrix.expected }}'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { case: bug, maui: 11.0.20, expected: blank }
+          - { case: control, maui: 11.0.20, expected: content }
+          - { case: workaround, maui: 11.0.20, expected: content }
+          - { case: bug, maui: 10.0.130, expected: blank }
+          - { case: bug, maui: 10.0.20, expected: crash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install the .NET MAUI Windows workload
+        run: dotnet workload install maui-windows --version 11.0.100.1
+
+      - name: Build
+        run: dotnet build Repro.csproj -c Release -p:MauiVersion=${{ matrix.maui }}
+
+      - name: Click through the tabs
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./ci/run.ps1 -Case ${{ matrix.case }} -Expected ${{ matrix.expected }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.case }}-${{ matrix.maui }}
+          path: results
+          if-no-files-found: error
